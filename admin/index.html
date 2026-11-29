@@ -356,7 +356,6 @@
 
       <!-- 신청관리 2 (행 목록형 대시보드) -->
       <div class="panel" id="panel-list2">
-        <div class="stats" id="l2Stats"></div>
         <div class="toolbar">
           <input id="l2Search" class="l2-search" placeholder="이름 또는 전화번호 검색..." />
           <select id="l2Status"><option value="">전체 상태</option><option value="new">신규</option><option value="confirmed">확정</option><option value="done">완료</option><option value="cancel">취소</option></select>
@@ -1186,10 +1185,9 @@ function renderList2(){
       tr.classList.toggle('current-row',true);
     });
   }
-  document.getElementById('l2Stats').innerHTML=statsCardsHTML(l2Get());
   const dh=document.getElementById('l2DirtyHint'); if(dh)dh.textContent=l2Dirty?'● 미저장 변경':'';
   const rows=l2Filtered();
-  document.getElementById('l2Count').textContent='총 '+rows.length+'명';
+  document.getElementById('l2Count').textContent='총 '+rows.length+'건';
   const cols=['채널','희망일','시간','이름','연락처','이메일','지점','클래스','용량','인원','국적','메모','신청일시','결제금액','상태','메일','잘로','작업'];
     const EXT_COLS=['지점','클래스','신청일시'];   // '상세 내역 보기'를 켰을 때만 보이는 칸
   document.getElementById('l2Head').innerHTML='<tr><th class="l2-ck"><input type="checkbox" id="l2All"></th>'+cols.map(c=>`<th${EXT_COLS.includes(c)?' class="l2-ext"':''}${L2_SORT[c]?` data-sort="${c}" title="눌러서 정렬"`:''}>${c}${c===l2SortCol?(l2SortDir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
