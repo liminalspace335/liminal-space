@@ -60,6 +60,7 @@
   /* max-height+overflow-y:auto로 표 자체가 뷰포트 안에서 스크롤되게 해서, 가로 스크롤바가 페이지 맨 아래까지 안 내려가도 항상 손닿는 위치에 있게 함 */
   .l2-wrap{border:1px solid var(--line);background:var(--paper);overflow:auto;max-height:calc(100vh - 330px);min-height:260px}
   .l2-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+  .l2-table thead th[data-sort]{cursor:pointer;user-select:none}
   .l2-table thead th{position:sticky;top:0;background:#f4f4f5;text-align:center;font-size:11px;letter-spacing:.06em;color:var(--coord);font-weight:600;padding:11px 12px;border-bottom:1px solid var(--line);z-index:1}
   .l2-table tbody td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:middle}
   .l2-table tbody tr:hover{background:#eeeef0}
@@ -355,7 +356,6 @@
 
       <!-- 신청관리 2 (행 목록형 대시보드) -->
       <div class="panel" id="panel-list2">
-        <div class="stats" id="l2Stats"></div>
         <div class="toolbar">
           <input id="l2Search" class="l2-search" placeholder="이름 또는 전화번호 검색..." />
           <select id="l2Status"><option value="">전체 상태</option><option value="new">신규</option><option value="confirmed">확정</option><option value="done">완료</option><option value="cancel">취소</option></select>
@@ -1043,11 +1043,21 @@ function l2Filtered(){
     if(a.date&&((from&&a.date<from)||(to&&a.date>to)))return false;   // 희망일 기준, 희망일 없는 행(막 추가한 행)은 그대로 보임
     if(q){const hay=((a.name||'')+' '+(a.phone||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
-  }).sort((a,b)=>{   // 희망일·시간 내림차순(늦은 날짜가 위), 희망일 없는 행(막 추가한 행)은 맨 위, 같으면 최근 신청이 위
-    const k=x=>(x.date||'9999-99-99')+' '+(x.time||'');
-    return k(b).localeCompare(k(a))||String(b.createdAt||'').localeCompare(String(a.createdAt||''));
+  }).sort((a,b)=>{   // 칸 제목을 눌러 정렬(기본: 희망일 내림차순 = 늦은 날짜가 위), 같으면 최근 신청이 위
+    const f=L2_SORT[l2SortCol], x=f(a), y=f(b);
+    const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');
+    return l2SortDir*c||String(b.createdAt||'').localeCompare(String(a.createdAt||''));
   });
 }
+// 정렬할 수 있는 칸과 정렬 값. 희망일 없는 행(막 추가한 행)은 '9999'로 두어 내림차순일 때 맨 위
+let l2SortCol='희망일', l2SortDir=-1;
+const L2_SORT={
+  '채널':a=>srcLabel(srcOf(a)), '희망일':a=>(a.date||'9999-99-99')+' '+(a.time||''), '시간':a=>a.time||'',
+  '이름':a=>(a.name||'').toLowerCase(), '연락처':a=>a.phone||'', '이메일':a=>(a.email||'').toLowerCase(),
+  '지점':a=>brLabelAdm(a.branch)||'', '클래스':a=>a.class?clsLabelAdm(a.branch,a.class):'', '용량':a=>parseInt(a.size)||0,
+  '인원':a=>Number(a.people)||1, '국적':a=>natName(a.nationality)||'', '메모':a=>a.msg||'',
+  '신청일시':a=>String(a.createdAt||''), '결제금액':a=>Number(String(a.amount||'').replace(/[^\d]/g,''))||0,
+  '상태':a=>Object.keys(STATUS).indexOf(a.status)};
 function l2UpdateSelCount(){const el=document.getElementById('l2Sel');if(el)el.textContent=l2Sel.size?l2Sel.size+'건 선택':'';}
 /* 상태 일괄 변경 팝업 (선택분 중 A 상태만 B로) */
 function l2mPreviewUpdate(){
@@ -1143,6 +1153,8 @@ function renderList2(){
       document.getElementById('l2From').value=t.slice(0,8)+'01';
       document.getElementById('l2To').value=t.slice(0,8)+String(new Date(y,m,0).getDate()).padStart(2,'0');})();
     ['l2Source','l2From','l2To'].forEach(id=>document.getElementById(id).addEventListener('change',renderList2));
+    document.getElementById('l2Head').addEventListener('click',e=>{const th=e.target.closest('th[data-sort]');if(!th)return;
+      const c=th.dataset.sort; if(c===l2SortCol)l2SortDir=-l2SortDir; else{l2SortCol=c;l2SortDir=1;} renderList2();});
     document.getElementById('l2Export').addEventListener('click',()=>exportCSV(l2Filtered()));
     (function(){const sel=document.getElementById('l2Site');
       sel.innerHTML='<option value="">관리자 화면 선택</option>'+Object.entries(SOURCE).filter(([,o])=>o.admin).map(([k,o])=>`<option value="${k}">${esc(o.label)}</option>`).join('');
@@ -1173,13 +1185,12 @@ function renderList2(){
       tr.classList.toggle('current-row',true);
     });
   }
-  document.getElementById('l2Stats').innerHTML=statsCardsHTML(l2Get());
   const dh=document.getElementById('l2DirtyHint'); if(dh)dh.textContent=l2Dirty?'● 미저장 변경':'';
   const rows=l2Filtered();
-  document.getElementById('l2Count').textContent='총 '+rows.length+'명';
+  document.getElementById('l2Count').textContent='총 '+rows.length+'건';
   const cols=['채널','희망일','시간','이름','연락처','이메일','지점','클래스','용량','인원','국적','메모','신청일시','결제금액','상태','메일','잘로','작업'];
     const EXT_COLS=['지점','클래스','신청일시'];   // '상세 내역 보기'를 켰을 때만 보이는 칸
-  document.getElementById('l2Head').innerHTML='<tr><th class="l2-ck"><input type="checkbox" id="l2All"></th>'+cols.map(c=>`<th${EXT_COLS.includes(c)?' class="l2-ext"':''}>${c}</th>`).join('')+'</tr>';
+  document.getElementById('l2Head').innerHTML='<tr><th class="l2-ck"><input type="checkbox" id="l2All"></th>'+cols.map(c=>`<th${EXT_COLS.includes(c)?' class="l2-ext"':''}${L2_SORT[c]?` data-sort="${c}" title="눌러서 정렬"`:''}>${c}${c===l2SortCol?(l2SortDir<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>';
   document.getElementById('l2Body').innerHTML = rows.length ? rows.map(a=>{
     const st=STATUS[a.status]||STATUS.new;const msg=a.msg||'';const src=srcOf(a);const plat=isPlatformSrc(src);
     return `<tr data-id="${a.id}">
