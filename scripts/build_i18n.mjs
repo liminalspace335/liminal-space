@@ -31,7 +31,7 @@ const BUSINESS = {
   geo: { '@type': 'GeoCoordinates', latitude: 10.790969, longitude: 106.693581 },
   hasMap: 'https://maps.app.goo.gl/nSZv3Nfd9kfWTm7d9',
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '11:00', closes: '20:00' }],
-  sameAs: ['https://www.instagram.com/liminalspace_sg', 'https://www.facebook.com/profile.php?id=61590254235276', 'https://www.tiktok.com/@liminal_space33.5'],
+  sameAs: ['https://www.instagram.com/liminalspace_sg', 'https://www.facebook.com/profile.php?id=61590254235276', 'https://www.tiktok.com/@liminalspace_sg'],
 };
 
 const COPY = {
