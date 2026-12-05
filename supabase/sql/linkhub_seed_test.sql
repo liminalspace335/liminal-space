@@ -12,14 +12,14 @@ update public.site_info set linkhub_json = '{
     {"type":"googlemap","enabled":true,"order":2,"value":"https://maps.app.goo.gl/nSZv3Nfd9kfWTm7d9"},
     {"type":"facebook","enabled":true,"order":3,"value":"https://www.facebook.com/profile.php?id=61590254235276&locale=ko_KR"},
     {"type":"instagram","enabled":true,"order":4,"value":"https://www.instagram.com/liminalspace_sg"},
-    {"type":"tiktok","enabled":true,"order":5,"value":"https://www.tiktok.com/@liminal_space33.5"},
+    {"type":"tiktok","enabled":true,"order":5,"value":"https://www.tiktok.com/@liminalspace_sg"},
     {"type":"threads","enabled":false,"order":6,"value":""}
   ],
   "links": [
     {"id":"lhl_seed1","title":{"vi":"Đặt lịch","en":"Reservations","ko":"예약"},"image":"","url":"classes.html","enabled":true,"order":0},
     {"id":"lhl_seed2","title":{"vi":"Facebook","en":"Facebook","ko":"페이스북"},"image":"","url":"https://www.facebook.com/profile.php?id=61590254235276&locale=ko_KR","enabled":true,"order":1},
     {"id":"lhl_seed3","title":{"vi":"Instagram","en":"Instagram","ko":"인스타그램"},"image":"","url":"https://www.instagram.com/liminalspace_sg","enabled":true,"order":2},
-    {"id":"lhl_seed4","title":{"vi":"Tiktok","en":"Tiktok","ko":"틱톡"},"image":"","url":"https://www.tiktok.com/@liminal_space33.5","enabled":true,"order":3},
+    {"id":"lhl_seed4","title":{"vi":"Tiktok","en":"Tiktok","ko":"틱톡"},"image":"","url":"https://www.tiktok.com/@liminalspace_sg","enabled":true,"order":3},
     {"id":"lhl_seed5","title":{"vi":"Google Maps","en":"Google Maps","ko":"구글맵"},"image":"","url":"https://maps.app.goo.gl/nSZv3Nfd9kfWTm7d9","enabled":true,"order":4},
     {"id":"lhl_seed6","title":{"vi":"Kiểm tra tính cách hương","en":"Personality Test","ko":"향 성격테스트"},"image":"","url":"https://liminalspace335.github.io/whats-your-drink/","enabled":true,"order":5}
   ]
