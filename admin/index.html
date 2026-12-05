@@ -1043,14 +1043,14 @@ function l2Filtered(){
     if(a.date&&((from&&a.date<from)||(to&&a.date>to)))return false;   // 희망일 기준, 희망일 없는 행(막 추가한 행)은 그대로 보임
     if(q){const hay=((a.name||'')+' '+(a.phone||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
-  }).sort((a,b)=>{   // 칸 제목을 눌러 정렬(기본: 희망일 내림차순 = 늦은 날짜가 위), 같으면 최근 신청이 위
+  }).sort((a,b)=>{   // 칸 제목을 눌러 정렬(기본: 신청일시 내림차순), 같으면 최근 신청이 위
     const f=L2_SORT[l2SortCol], x=f(a), y=f(b);
     const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'ko');
     return l2SortDir*c||String(b.createdAt||'').localeCompare(String(a.createdAt||''));
   });
 }
 // 정렬할 수 있는 칸과 정렬 값. 희망일 없는 행(막 추가한 행)은 '9999'로 두어 내림차순일 때 맨 위
-let l2SortCol='희망일', l2SortDir=-1;
+let l2SortCol='신청일시', l2SortDir=-1;   // 기본: 신청일시 내림차순 = 최근 신청이 위
 const L2_SORT={
   '채널':a=>srcLabel(srcOf(a)), '희망일':a=>(a.date||'9999-99-99')+' '+(a.time||''), '시간':a=>a.time||'',
   '이름':a=>(a.name||'').toLowerCase(), '연락처':a=>a.phone||'', '이메일':a=>(a.email||'').toLowerCase(),
