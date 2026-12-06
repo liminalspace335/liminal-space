@@ -47,6 +47,8 @@ assert.deepStrictEqual({ a: c.action, r: c.ref, d: c.date, t: c.time }, { a: 'ca
 // 여러 명·오후 시간·50ml
 const multi = parseGygMail(bookLines.replace('1 x Adult (Age 0 - 99)', '2 x Adult\n1 x Child').replace('11:00 AM', '7:00 PM').replace('[30ml]', '[50ml]'));
 assert.deepStrictEqual({ p: multi.people, t: multi.time, s: multi.size }, { p: 3, t: '19:00', s: '50ml' });
+// 실제 메일 형식: 굵은 글씨 표시 "*2 x* Adults" (2026-12-06 GYGX7M26NB9L, 1명으로 잘못 들어갔던 형식)
+assert.strictEqual(parseGygMail(bookLines.replace('1 x Adult (Age 0 - 99)', '| | Number of participants *2 x* Adults (Age 0 - 99) |')).people, 2);
 // 12시 경계
 assert.strictEqual(parseGygMail(bookLines.replace('11:00 AM', '12:00 PM')).time, '12:00');
 // 예약번호 없는 GYG 안내 메일은 무시
