@@ -38,7 +38,8 @@ function parseGygMail(text) {
   out.size = sm ? sm[1] + 'ml' : '';
 
   var pblock = (t.match(/Number of participants([\s\S]{0,200}?)(Main customer|Tour language|Price|$)/i) || [])[1] || '';
-  var people = 0, pm, re = /(\d+)\s*x\s/gi;
+  // 실제 메일은 "*2 x* Adults"처럼 숫자·x에 굵은 글씨 표시(*)가 붙어 옴
+  var people = 0, pm, re = /(\d+)\s*[x×](?![a-z])/gi;
   while ((pm = re.exec(pblock))) people += Number(pm[1]);
   out.people = people || 1;
 
