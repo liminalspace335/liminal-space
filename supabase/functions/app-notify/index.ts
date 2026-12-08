@@ -26,6 +26,10 @@ const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: fal
 const STATUS_KO: Record<string,string> = {
   new:"신규", confirmed:"확정", done:"완료", cancel:"취소", refund:"환불", refund_deposit:"환불(예약금)"
 };
+// 플랫폼 예약은 메일 제목 앞에 [GYG]처럼 표시 (홈페이지·직접 등록은 표시 없음)
+const PLATFORM: Record<string,string> = {
+  gyg:"GYG", kkday:"KKday", viator:"Viator", klook:"Klook", airbnb:"Airbnb", tripadvisor:"Tripadvisor"
+};
 // 국적 코드 → 표시명 (신청폼은 코드로 저장)
 const NAT_NAMES: Record<string,string> = {
   VN:"Vietnam", KR:"Korea", JP:"Japan", CN:"China", TW:"Taiwan", HK:"Hong Kong", SG:"Singapore",
@@ -86,7 +90,8 @@ Deno.serve(async (req) => {
   const inq    = ci.inquiry || looksLikeInquiry(a.msg);   // 문의전용 클래스 여부(+메모 기반 보조 판별)
   const kind   = inq ? "문의" : "신청";
 
-  const subject = `[${kind}] ${a.name || "이름없음"} · ${branch || ""} ${a.want_date || ""} ${inq ? "" : (a.want_time || "")}`.trim();
+  const tag    = PLATFORM[a.source] ? `[${PLATFORM[a.source]}] ` : "";
+  const subject = `${tag}[${kind}] ${a.name || "이름없음"} · ${branch || ""} ${a.want_date || ""} ${inq ? "" : (a.want_time || "")}`.trim();
   const html = `
   <div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:auto">
     <h2 style="letter-spacing:.08em">LIMINAL SPACE — 새 ${kind}</h2>
