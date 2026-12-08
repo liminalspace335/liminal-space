@@ -73,6 +73,18 @@ assert.deepStrictEqual({ s:k.source, a:k.action, r:k.ref, d:k.date, t:k.time, p:
 const kc = parseKkdayMail('[KKday] 예약번호:26KK221534633 예약 취소 신청, 48시간 이내에 처리해 주세요.',
   '예약번호 : 26KK221534633\n본 예약은 2026/11/23 (+07:00 )에 취소 신청되었습니다.\n취소 사유 : 개인');
 assert.deepStrictEqual({ a:kc.action, r:kc.ref }, { a:'cancel_request', r:'26KK221534633' });
+// 실제 메일 형식: 전각 콜론 "：" (2026-12-07 26KK201264116, 날짜를 못 읽었던 형식 — 이름은 가짜)
+const kf = parseKkdayMail('[KKday] 예약번호: 26KK201264116 주문이 접수되었습니다', `예약번호 ：26KK201264116
+패키지：LIMINAL SPACE 호치민 - 향수 만들기 클래스 (30ml 보틀)
+
+사용 날짜：2026/12/15
+유효기간： 2026/12/15 ~ 2026/12/15
+이용 가능한 시간: 11:00
+수량：2명
+      대표 여행자：Test, Traveler
+`);
+assert.deepStrictEqual({ d:kf.date, t:kf.time, p:kf.people, z:kf.size, n:kf.name },
+  { d:'2026-12-15', t:'11:00', p:2, z:'30ml', n:'Test, Traveler' });
 // 50ml·2명·한 자리 시간
 const k2 = parseKkdayMail('[KKday] 예약번호: 26KK000000001 주문이 접수되었습니다', kkBook.replace('30ml','50ml').replace('수량 : 1명','수량 : 2명').replace('시간: 11:00','시간: 9:00').replace(/26KK221534633/g,'26KK000000001'));
 assert.deepStrictEqual({ z:k2.size, p:k2.people, t:k2.time, r:k2.ref }, { z:'50ml', p:2, t:'09:00', r:'26KK000000001' });
