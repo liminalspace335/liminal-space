@@ -62,7 +62,8 @@ function pad2(n) { return (n < 10 ? '0' : '') + Number(n); }
  *    (판매자가 SCM에서 처리해야 하는 '신청' 단계라 홈페이지 자리는 풀지 않고 알림만)
  *  - 그 밖의 취소 관련 메일 → cancel_unknown (형식 확인 전이라 알림만) */
 function parseKkdayMail(subject, text) {
-  var s = String(subject || ''), t = String(text || '').replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ');
+  // 실제 메일은 "사용 날짜：2026/12/15"처럼 전각 콜론(：)을 씀 → 일반 콜론으로 바꿔서 읽음
+  var s = String(subject || ''), t = String(text || '').replace(/\r/g, '').replace(/\uff1a/g, ':').replace(/[ \t\u00a0]+/g, ' ');
   var refM = (s + '\n' + t).match(/\b\d{2}KK\d{6,}\b/);
   if (!refM) return null;
   var out = { source: 'kkday', ref: refM[0] };
